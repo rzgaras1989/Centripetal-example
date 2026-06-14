@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تاقیکردنەوەی فیزیای پۆلی ١٢ - چەقەهێز</title>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        @font-face {
+            font-family: 'Speda';
+            src: local('Speda'), local('Kurdish Speda');
+        }
+
+        :root {
+            --primary: #1a237e;
+            --q-bg: #e3f2fd;
+            --a-bg: #ffffff;
+            --btn-dark: #0d47a1;
+        }
+
+        body {
+            font-family: 'Speda', 'Unikurd Jano', sans-serif;
+            font-weight: bold;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- Welcome Screen --- */
+        #welcome-screen {
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            padding: 15px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .glass-blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(161,196,253,0.6) 0%, rgba(194,233,251,0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+            will-change: transform;
+            animation: moveBlob 10s infinite alternate ease-in-out;
+        }
+
+        @keyframes moveBlob {
+            0% { transform: translate(-30px, -30px) scale(1); }
+            100% { transform: translate(30px, 30px) scale(1.1); }
+        }
+
+        .welcome-box {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: clamp(15px, 4vw, 30px);
+            box-shadow: 10px 10px 20px rgba(166, 180, 200, 0.4), 
+                       -10px -10px 20px rgba(255, 255, 255, 0.8);
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+            color: #2c3e50;
+        }
+
+        .title-h1 { 
+            font-family: 'Speda', sans-serif; 
+            font-weight: 900; 
+            font-size: clamp(1.2rem, 4vw, 1.4rem); 
+            color: #1a237e; 
+            margin-bottom: 5px; 
+            margin-top: 5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .title-h2 { 
+            font-family: 'Speda', sans-serif;
+            font-size: clamp(0.9rem, 3vw, 1rem); 
+            color: white; 
+            background: linear-gradient(45deg, #0d47a1, #42a5f5);
+            padding: 6px 18px; 
+            border-radius: 30px; 
+            display: inline-block; 
+            margin: 5px 0 15px 0; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            font-weight: normal;
+        }
+
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            gap: clamp(4px, 1.5vw, 8px);
+            margin-top: 10px;
+            direction: ltr;
+        }
+        .otp-input {
+            width: clamp(35px, 11vw, 45px);
+            height: clamp(45px, 14vw, 55px);
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            text-align: center;
+            border: 2px solid #bbdefb;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1a237e;
+            font-family: 'Speda', sans-serif;
+            font-weight: bold;
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s ease-in-out;
+        }
+        .otp-input:focus {
+            border-color: #1a237e;
+            box-shadow: 0 0 8px rgba(26, 35, 126, 0.3);
+            transform: translateY(-2px);
+        }
+        .otp-input::-webkit-outer-spin-button,
+        .otp-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        #otp-error {
+            color: #d32f2f;
+            font-size: 0.95rem;
+            margin-top: 15px;
+            display: none;
+            font-weight: bold;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .btn-start, #btn-show-result {
+            margin-top: 30px;
+            background: #e0e5ec;
+            color: #1a237e;
+            border: none;
+            padding: 12px 40px;
+            font-family: inherit;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 7px 7px 14px #b8bcc2, -7px -7px 14px #ffffff;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-start:active, #btn-show-result:active {
+            box-shadow: inset 5px 5px 10px #b8bcc2, inset -5px -5px 10px #ffffff;
+            transform: scale(0.98);
+        }
+
+        /* --- Quiz Section --- */
+        #quiz-screen { 
+            display: none; 
+            max-width: 800px; 
+            margin: 20px auto; 
+            padding: 10px; 
+            padding-bottom: 100px; 
+        }
+
+        .question-card {
+            background: var(--q-bg);
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-size: 14px;
+            color: #000;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .option-item {
+            padding: 3px;
+            margin: 1px 0;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.1s;
+            text-align: center;
+            background: var(--a-bg);
+            font-size: 13px;
+        }
+
+        .option-item:hover { background: #eee; }
+        .option-item.correct { background: #c8e6c9 !important; border-color: #4caf50; }
+        .option-item.wrong { background: #ffcdd2 !important; border-color: #f44336; }
+
+        .solution-btn {
+            display: none;
+            margin-top: 10px;
+            background: var(--btn-dark);
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .solution-panel {
+            display: none;
+            background: #fafafa;
+            padding: 10px;
+            margin-top: 10px;
+            border-right: 3px solid var(--primary);
+            text-align: center; /* Changed to right for better Kurdish reading flow */
+            line-height: 1.6;
+            word-wrap: break-word; /* Ensure long text wraps */
+        }
+
+        .sol-line { 
+            display: block; 
+            font-size: 0.95rem; 
+            margin-bottom: 5px; 
+            direction: rtl; 
+            text-align: center; /* Changed to right */
+        }
+
+        mjx-container[display="true"] {
+            margin: 6px 0 !important;
+        }
+
+        mjx-container {
+            max-width: 100%;
+            display: inline-block;
+            font-size: 95%;
+        }
+
+        /* --- Results Area --- */
+        #result-btn-container {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+            padding-bottom: 30px;
+        }
+
+        #final-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        /* --- Full Screen Button --- */
+        #fullscreen-btn {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            width: 30px;
+            height: 30px;
+            background-color: rgba(0, 0, 0, 0.4);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        #fullscreen-btn.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="fullscreen-btn" onclick="toggleFullScreen()" title="Full Screen">⛶</button>
+
+    <div id="welcome-screen">
+        <div class="glass-blob"></div>
+        <div class="welcome-box">
+            <img src="https://raw.githubusercontent.com/rzgaras1989/Ui/2684cf5649a8efef89f35985b84d9b98d373c900/111.png" alt="وێنەی سەرەتا" style="width: 100%; max-width: 250px; height: auto; border-radius: 15px; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            
+            <h1 class="title-h1">فیزیا 12</h1>
+            <h2 class="title-h2">چەقەهێز</h2>
+            
+            <p style="font-size: 0.9rem; color: #455a64; margin-top: 0; margin-bottom: 8px;">کۆدی چوونە ژوورەوە بنووسە</p>
+            
+            <div class="otp-container">
+                <input type="text" inputmode="numeric" pattern="\d*" maxlength="1" class="otp-input">
+                <input type="text" inputmode="numeric" pattern="\d*" maxlength="1" class="otp-input">
+                <input type="text" inputmode="numeric" pattern="\d*" maxlength="1" class="otp-input">
+                <input type="text" inputmode="numeric" pattern="\d*" maxlength="1" class="otp-input">
+                <input type="text" inputmode="numeric" pattern="\d*" maxlength="1" class="otp-input">
+                <input type="text" inputmode="numeric" pattern="\d*" maxlength="1" class="otp-input">
+            </div>
+            <div id="otp-error">ببورە کۆدەکەت هەڵەیە</div>
+        </div>
+    </div>
+
+    <div id="quiz-screen">
+        <div id="container"></div>
+        <div id="result-btn-container">
+            <button id="btn-show-result" onclick="showFinalResult()">ئەنجام</button>
+        </div>
+    </div>
+
+    <div id="final-modal">
+        <div class="modal-content">
+            <h2>ئەنجامی کۆتایی</h2>
+            <div style="font-size: 3rem; color: #1a237e; margin: 20px 0;">
+                <span id="final-score">0</span> / 20
+            </div>
+            <div style="font-size: 1.2rem; color: #455a64; margin-bottom: 20px; font-weight: normal;">
+                کاتی خایەنراو: <span id="time-taken">0</span>
+            </div>
+            <button class="btn-start" style="box-shadow: none; border: 1px solid #ccc;" onclick="location.reload()">دووبارە کردنەوە</button>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const otpInputs = document.querySelectorAll('.otp-input');
+        
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('focus', () => {
+                input.select();
+            });
+
+            input.addEventListener('input', (e) => {
+                input.value = input.value.replace(/[^0-9]/g, ''); 
+                
+                if (input.value.length === 1) {
+                    if (index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    } else {
+                        validateCode(); 
+                    }
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && input.value === '' && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+            });
+        });
+
+        function validateCode() {
+            let sum = 0;
+            let allFilled = true;
+            
+            otpInputs.forEach(inp => {
+                if(inp.value === '') {
+                    allFilled = false;
+                } else {
+                    sum += parseInt(inp.value, 10);
+                }
+            });
+
+            const errDisplay = document.getElementById('otp-error');
+            
+            if (allFilled) {
+                if (sum === 9) { 
+                    errDisplay.style.display = 'none';
+                    startQuiz();
+                } else {
+                    errDisplay.style.display = 'block';
+                    errDisplay.style.animation = 'none';
+                    setTimeout(() => errDisplay.style.animation = '', 10);
+                }
+            }
+        }
+    });
+
+    let score = 0;
+    let answeredQuestions = 0;
+    
+    let startTime = null;
+    let endTime = null;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSuccessSound() {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1046, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    }
+
+    const physicsData = [
+        {
+            "q": "گۆشەی نێوان ئاراستەی چەقەهێز و لێکەوتە خێرایی، هەروەها نێوان چەقەهێز و لێکەوتە تاودان چەندە بە دوای یەکدا؟",
+            "options": [
+                "0° ، 90°",
+                "90° ، 0°",
+                "90° ، 90°",
+                "0° ، 180°"
+            ],
+            "correct": 2,
+            "sol": [
+                "لە جووڵەی بازنەییدا، چەقەهێز هەمیشە ئاراستەکەی بۆ چەقی ڕێڕەوەکەیە.",
+                "لە کاتێکدا لێکەوتە خێرایی و لێکەوتە تاودان ئاراستەکەیان لێکەوتەییە بە ڕێڕەوەکە.",
+                "کەواتە گۆشەی نێوان هێڵێک کە بۆ چەقە و هێڵێک کە لێکەوتە هەمیشە یەکسانە بە 90°."
+            ]
+        },
+        {
+            "q": "کام لەم یەکانەی خوارەوە هاوتای نیوتنە ",
+            "options": [
+                "$kg\\cdot m/s$",
+                "$kg\\cdot m/s^2$",
+                "$kg\\cdot m^2/s^2$",
+                "$kg/s^2$"
+            ],
+            "correct": 1,
+            "sol": [
+                "یاساکە بریتییە لە:",
+                "$F_c = \\frac{m v^2}{r}$",
+                "بە دانانی یەکەی بڕەکان:",
+                "$\\text{ } N = \\frac{kg\\cdot(m/s)^2}{m}$",
+                "$= \\frac{kg\\cdot m^2/s^2}{m}$",
+                "$= kg\\cdot m/s^2$"
+            ]
+        },
+        {
+            "q": "ئەرکی سەرەکی یان سوودی چەقەهێز لە جووڵەی بازنەیی بەسوڕدا چییە؟",
+            "options": [
+                "زیادکردنی بڕی خێرایی تەنەکە بە شێوەیەکی نەگۆڕ",
+                "گۆڕینی ئاراستەی خێرایی بەبێ گۆڕینی بڕەکەی",
+                "کەمکردنەوەی ناوەندە گۆشەتاودان بۆ سفر",
+                "هێشتنەوەی تەنەکە لەسەر ڕێڕەوێکی ڕاست"
+            ],
+            "correct": 1,
+            "sol": [
+                "چەقەهێز هەمیشە ئەستوونە لەسەر ئاراستەی جووڵە، بۆیە بڕی خێرایی ناگۆڕێت.",
+                "تەنها ئەرکی بریتییە لە گۆڕینی ئاراستەی خێرایی بە بەردەوامی بۆ ئەوەی تەنەکە لە ڕێڕەوە بازنەییەکەی بمێنێتەوە."
+            ]
+        },
+        {
+            "q": "ئەگەر گۆشە خێرایی تەنێک دوو هێندە زیاد بکات و نیوەتیرەی ڕێڕەوەکەی بۆ نیوە کەم بکرێتەوە، چەقەهێز چۆن دەگۆڕێت؟",
+            "options": [
+                "دەبێتە دوو هێندە",
+                "دەبێتە چوار هێندە",
+                "وەک خۆی دەمێنێتەوە",
+                "دەبێتە نیوە"
+            ],
+            "correct": 0,
+            "sol": [
+                "یاساکە بریتییە لە:",
+                "$F_c = m r \\omega^2$",
+                "ئەگەر $r' = \\frac{r}{2}$ و $\\omega' = 2\\omega$ بێت، ئەوا:",
+                "$F_c' = m \\left(\\frac{r}{2}\\right) (2\\omega)^2$",
+                "$= m \\left(\\frac{r}{2}\\right) (4\\omega^2)$",
+                "$= 2mr\\omega^2$",
+                "$= 2F_c$"
+            ]
+        },
+        {
+            "q": "کام لەم دەستەواژانە پێناسەیەکی وردی چەقەهێزە؟",
+            "options": [
+                "هێزێکی ناوەکییە بۆ دەرەوەی بازنەکە پاڵ بە تەنەکەوە دەنێت کاتێک گۆشە خێرایی زیاد دەکات",
+                "ئەو بەرەنجامە هێزەیە کە ئاراستەکەی هەمیشە بەرەو چەقی ڕێڕەوە چەماوەکەیە",
+                "هێزێکی خەیاڵییە دروست دەبێت تەنها بۆ هاوسەنگکردنی تەنی سووڕاوە",
+                "بریتییە لە کارلێکی نێوان لێکەوتە خێرایی و تاودانی گۆشەیی"
+            ],
+            "correct": 1,
+            "sol": [
+                "چەقەهێز ئەو بەرەنجامە هێزەیە کە پێویستە بۆ هێشتنەوەی تەنێک لەسەر ڕێڕەوێکی بازنەیی.",
+                "مەرجی سەرەکی ئەوەیە کە ئاراستەکەی ڕووەو چەقی بازنەکەیە."
+            ]
+        },
+        {
+            "q": "تەنێک کە بە جووڵەی بازنەیی ڕێک دەسوڕێتەوە، ئەوا تەنەکە؟",
+            "options": [
+                "هاوسەنگە چونکە بڕی لێکەوتە خێراییەکەی نەگۆڕە",
+                "هاوسەنگە چونکە ئەو بەرەنجامە هێزەی کاری تێدەکات یەکسانە بە سفر",
+                "لاسەنگە چونکە ئاراستەی خێراییەکەی بەردەوام دەگۆڕێت و چەقە تاودانی هەیە",
+                "لاسەنگە چونکە چەقەهێز کار دەکاتە سەر گۆڕینی بڕی خێراییەکەی"
+            ],
+            "correct": 2,
+            "sol": [
+                "هەر تەنێک ئاراستەی خێراییەکەی بگۆڕێت، ئەوا تاودانی هەیە.",
+                "بوونی تاودانیش (چەقە تاودان) بەپێی یاسای دووەمی نیوتن مانای وایە بەرەنجامە هێزێکی لەسەرە کە سفر نییە (چەقەهێز).",
+                "بۆیە تەنەکە لاسەنگە."
+            ]
+        },
+        {
+            "q": "تەنێک بارستاییەکەی $0.5kg$ یە، لەسەر ڕێڕەوێکی بازنەیی دەسوڕێتەوە بە چەقە تاودانی $20m/s^2$. بڕی چەقەهێزی کارپێکراو چەندە؟",
+            "options": [
+                "$10N$",
+                "$20N$",
+                "$40N$",
+                "$5N$"
+            ],
+            "correct": 0,
+            "sol": [
+                "$F_c = m a_c$",
+                "$F_c = 0.5\\times20$",
+                "$= 10N$"
+            ]
+        },
+        {
+            "q": "تەنێک بارستاییەکەی $2kg$ یە، لەسەر ڕێڕەوێکی بازنەیی بە نیوەتیرەی $0.5m$ دەسوڕێتەوە. ئەگەر ئەو بەرەنجامە هێزەی ڕووەو چەق کاری تێدەکات $16N$ بێت، لادانی سەر ڕێڕەوەکە ($\\Delta x$) لە ماوەی  3s دا چەندە؟",
+            "options": [
+                "$6m$",
+                "$12m$",
+                "$3m$",
+                "$8m$"
+            ],
+            "correct": 0,
+            "sol": [
+                "سەرەتا یاسای چەقەهێز ڕێکدەخەین بۆ دۆزینەوەی لێکەوتە خێرایی ($v$):",
+                "$F_c = \\frac{m v^2}{r} \\implies v = \\sqrt{\\frac{F_c\\cdot r}{m}}$",
+                "$v = \\sqrt{\\frac{16\\times0.5}{2}}$",
+                "$= \\sqrt{4} = 2m/s$",
+                "پاشان لادان ($\\Delta x$) دەدۆزینەوە لە ڕێگەی کات $\\Delta t$ و لێکەوتە خێراییەوە:",
+                "$\\Delta x = v\\cdot\\Delta t$",
+                "$\\Delta x = 2\\times3$",
+                "$= 6m$"
+            ]
+        },
+        {
+            "q": "دوو تەن (A و B) بارستاییان وەک یەکە. تەنی A بە خێرایی $v$ و نیوەتیرەی $R$ دەسوڕێتەوە، تەنی B بە خێرایی $2v$ و نیوەتیرەی $R/2$ دەسوڕێتەوە. ڕێژەی چەقەهێزی تەنی A بۆ B وەک کەرت چەندە؟",
+            "options": [
+                "$1/4$",
+                "$1/8$",
+                "$1/2$",
+                "$1/16$"
+            ],
+            "correct": 1,
+            "sol": [
+                "یاسای گشتی:",
+                "$F_c = \\frac{m v^2}{r}$",
+                "بۆ تەنی A و B:",
+                "$F_A = \\frac{m v^2}{R}$",
+                "$F_B = \\frac{m (2v)^2}{R/2}$",
+                "$= \\frac{4m v^2}{R/2} = \\frac{8m v^2}{R}$",
+                "دۆزینەوەی ڕێژەکە وەک کەرت:",
+                "$\\frac{F_A}{F_B} = \\frac{\\frac{m v^2}{R}}{\\frac{8m v^2}{R}}$",
+                "$= 1/8$"
+            ]
+        },
+        {
+            "q": "لە یارییەکی منداڵان لە شاری یاریدا، عارەبانەیەکی بچووک بە لێکەوتە خێرایی نەگۆڕی $4m/s$ کار دەکات. ئەگەر عارەبانەکە لە ڕێڕەوێکی بازنەیی بچووک بە نیوەتیرەی $2m$ بچێتە سەر ڕێڕەوێکی بازنەیی گەورەتر بە نیوەتیرەی $8m$، ڕێژەی چەقەهێزی دووەم بۆ چەقەهێزی یەکەم ($F_{c2}/F_{c1}$) چەندە؟",
+            "options": [
+                "$1/4$",
+                "$4/1$",
+                "$1/2$",
+                "$2/1$"
+            ],
+            "correct": 0,
+            "sol": [
+                "یاسای هێزەکان:",
+                "$F_{c1} = \\frac{m v^2}{r_1} , \\quad F_{c2} = \\frac{m v^2}{r_2}$",
+                "ڕێکخستنی هاوکێشەکە بۆ دۆزینەوەی ڕێژەکە چونکە $m$ و $v$ نەگۆڕن:",
+                "$\\frac{F_{c2}}{F_{c1}} = \\frac{r_1}{r_2}$",
+                "$\\frac{F_{c2}}{F_{c1}} = \\frac{2}{8}$",
+                "$= 1/4$"
+            ]
+        },
+        {
+            "q": "تەنۆلکەیەکی بچووک بە بارستایی $0.01kg$ لەسەر سەری میلی چرکەژمێری کاتژمێرێک جێگیر کراوە ، ئەگەر چەقەهێزی کارپێکراو لەسەر تەنۆلکەکە $0.00011N$ بێت، درێژی میلەکە (نیوەتیرە) چەندە؟",
+            "options": [
+                "$1m$",
+                "$0.5m$",
+                "$0.1m$",
+                "$2m$"
+            ],
+            "correct": 2,
+            "sol": [
+                "یاساکە ڕێکدەخەین بۆ دۆزینەوەی درێژی میلەکە ($r$):",
+                "$F_c = m r \\omega^2 \\implies r = \\frac{F_c}{m\\cdot\\omega^2}$",
+                "$r = \\frac{0.00011}{0.01\\times(0.105)^2}$",
+                "$= \\frac{0.00011}{0.01\\times0.011}$",
+                "$= \\frac{0.00011}{0.00011}$",
+                "$= 0.1m$"
+            ]
+        },
+        {
+            "q": "تەنێک بارستایی $3kg$ دەسوڕێتەوە لەسەر ڕێڕەوێکی بازنەیی بە نیوەتیرەی $4m$، ئەگەر گۆشە خێراییەکەی $2rad/s$ بێت، چەقەهێز چەندە؟",
+            "options": [
+                "$12N$",
+                "$24N$",
+                "$36N$",
+                "$48N$"
+            ],
+            "correct": 3,
+            "sol": [
+                "$F_c = m r \\omega^2$",
+                "$F_c = 3\\times4\\times(2)^2$",
+                "$= 12\\times4$",
+                "$= 48N$"
+            ]
+        },
+        {
+            "q": "بڕی چەقەهێزی کارپێکراو لەسەر تەنێک لە جووڵەی بازنەییدا، ڕاستەوانە بەندە لەسەر کام لەم بڕانەی خوارەوە؟",
+            "options": [
+                "دووجای لێکەوتە خێرایی",
+                "کاتی خول",
+                " بارستایی",
+                "دووجای نیوەتیرە"
+            ],
+            "correct": 0,
+            "sol": [
+                "بەپێی یاسای $F_c = \\frac{m v^2}{r}$:",
+                "چەقەهێز ڕاستەوانە بەندە لەسەر بارستایی و دووجای لێکەوتە خێرایی ($v^2$).",
+                "وە پێچەوانە بەندە لەسەر نیوەتیرە."
+            ]
+        },
+        {
+            "q": "تەنێکی بارستایی $2kg$ لەسەر ڕێڕەوێک بە نیوەتیرەی $1m$ دەسوڕێتەوە، ئەگەر گۆشە خێراییەکەی بە شێوەیەکی نەگۆڕ $30rev/min$ بێت، بڕی چەقەهێزەکە چەندە؟ (بەکارهێنانی $\\pi = 3.14$)",
+            "options": [
+                "$19.7N$",
+                "$9.8N$",
+                "$39.4N$",
+                "$6.28N$"
+            ],
+            "correct": 0,
+            "sol": [
+                "سەرەتا گۆڕینی یەکەی گۆشە خێرایی بۆ $rad/s$:",
+                "$\\omega = \\frac{30\\times2\\times3.14}{60}$",
+                "$= 3.14rad/s$",
+                "پاشان بەکارهێنانی یاسای چەقەهێز:",
+                "$F_c = m r \\omega^2$",
+                "$F_c = 2\\times1\\times(3.14)^2$",
+                "$= 2\\times9.8596$",
+                "$= 19.72N \\approx 19.7N$"
+            ]
+        },
+        {
+            "q": "تەنێکی بارستایی $3kg$ چەقەهێزێکی $12N$ کاری تێدەکات لەسەر ڕێڕەوێکی بازنەیی. ئەگەر لە هەمان کاتدا لێکەوتە تاودانەکەی $3m/s^2$ بێت، بڕی تاودانی گشتی (بەرەنجامی تاودان) چەندە؟",
+            "options": [
+                "$5m/s^2$",
+                "$7m/s^2$",
+                "$1m/s^2$",
+                "$25m/s^2$"
+            ],
+            "correct": 0,
+            "sol": [
+                "سەرەتا یاسای چەقە تاودان ($a_c$) لە ڕێگەی چەقەهێزەوە جێبەجێ دەکەین:",
+                "$a_c = \\frac{F_c}{m}$",
+                "$a_c = \\frac{12}{3}$",
+                "$= 4m/s^2$",
+                "پاشان بە یاسای بەرەنجامی ڤێکتەری (پیتاگۆرس) تاودانی گشتی ($a$) لە ڕێگەی چەقە تاودان ($a_c$) و لێکەوتە تاودان ($a_t$) دەدۆزینەوە:",
+                "$a = \\sqrt{a_c^2 + a_t^2}$",
+                "$a = \\sqrt{4^2 + 3^2}$",
+                "$= \\sqrt{16+9}$",
+                "$= \\sqrt{25}$",
+                "$= 5m/s^2$"
+            ]
+        },
+        {
+            "q": "کام لەم دەستەواژانەی خوارەوە دەربارەی چەقەهێز ڕاستە لە جووڵەی بازنەیی ڕێکخراودا؟",
+            "options": [
+                "ئاراستەی چەقەهێز بەردەوام دەگۆڕێت بە درێژایی ڕێڕەوەکە",
+                "بڕی چەقەهێز بەردەوام دەگۆڕێت بە درێژایی ڕێڕەوەکە",
+                "ئاراستەی چەقەهێز هەمیشە لێکەوتەیە بۆ ڕێڕەوە بازنەییەکە",
+                "چەقەهێز کار دەکات بۆ گۆڕینی بڕی لێکەوتە خێرایی"
+            ],
+            "correct": 0,
+            "sol": [
+                "لەبەر ئەوەی چەقەهێز هەمیشە ڕووەو چەقی بازنەکەیە،",
+                "کاتێک تەنەکە لەسەر ڕێڕەوەکە دەجوڵێت، هێڵەکەی نێوان تەنەکە و چەق بەردەوام دەگۆڕێت.",
+                "بۆیە ئاراستەی چەقە هێز بەردەوام لە گۆڕاندایە هەرچەندە بڕەکەی نەگۆڕە."
+            ]
+        },
+        {
+            "q": "تەنێکی بارستایی $2kg$ بە لێکەوتە خێرایی $4m/s$ دەسوڕێتەوە. ئەگەر بڕی چەقەهێزی سەر تەنەکە $40N$ بێت، چێوەی ئەو ڕێڕەو بازنەییەی تەنەکە لەسەری دەسوڕێتەوە چەندە؟ ($\\pi = 3.14$)",
+            "options": [
+                "$5.024m$",
+                "$2.512m$",
+                "$0.8m$",
+                "$10.048m$"
+            ],
+            "correct": 0,
+            "sol": [
+                "سەرەتا یاساکە ڕێکدەخەین بۆ دۆزینەوەی نیوەتیرە ($r$):",
+                "$F_c = \\frac{m v^2}{r} \\implies r = \\frac{m v^2}{F_c}$",
+                "$r = \\frac{2\\times(4)^2}{40}$",
+                "$= \\frac{32}{40}$",
+                "$= 0.8m$",
+                "پاشان بە یاسای چێوەی بازنە ($C$) بەهای چێوەکە دەدۆزینەوە:",
+                "$C = 2\\pi r$",
+                "$C = 2\\times3.14\\times0.8$",
+                "$= 5.024m$"
+            ]
+        },
+        {
+            "q": "تەنێک بارستاییەکەی $2kg$ یە و لەسەر ڕێڕەوێکی بازنەیی بە نیوەتیرەی $1m$ دەسوڕێتەوە بە کاریگەری چەقەهێزێکی $8\\pi^2 N$. ژمارەی خولەکان ($rev$) چەندە لە ماوەی $\\Delta t = 5s$ دا؟",
+            "options": [
+                "$5$",
+                "$10$",
+                "$2.5$",
+                "$20$"
+            ],
+            "correct": 0,
+            "sol": [
+                "سەرەتا یاسای گۆشە خێرایی ($\\omega$) لە چەقەهێزەوە جێبەجێ دەکەین:",
+                "$F_c = m r \\omega^2 \\implies \\omega = \\sqrt{\\frac{F_c}{m\\cdot r}}$",
+                "$\\omega = \\sqrt{\\frac{8\\pi^2}{2\\times1}}$",
+                "$= \\sqrt{4\\pi^2}$",
+                "$= 2\\pi rad/s$",
+                "پاشان لە یاسای گۆشە لادان ($\\theta$) بەهای لادانەکە دەدۆزینەوە:",
+                "$\\theta = \\omega\\cdot\\Delta t$",
+                "$= 2\\pi\\times5$",
+                "$= 10\\pi rad$",
+                "لە کۆتاییدا یاسای ژمارەی خولەکان ($rec$) جێبەجێ دەکەین:",
+                "$rev = \\frac{\\theta}{2\\pi}$",
+                "$rev = \\frac{10\\pi}{2\\pi}$",
+                "$rev= 5$"
+            ]
+        },
+        {
+            "q": "تەنێک بارستاییەکەی $2kg$ یە، چەقەهێزێکی $50N$ کاری تێدەکات بۆ هێشتنەوەی لەسەر ڕێڕەوێکی بازنەیی بە نیوەتیرەی $4m$. چەند کاتی پێویستە ($\\Delta t$) بۆ ئەوەی لادانێکی $\\Delta x = 30m$ لەسەر ڕێڕەوەکە ببڕێت؟",
+            "options": [
+                "$3s$",
+                "$6s$",
+                "$1.5s$",
+                "$10s$"
+            ],
+            "correct": 0,
+            "sol": [
+                "سەرەتا یاساکە ڕێکدەخەین بۆ دۆزینەوەی لێکەوتە خێرایی ($v$):",
+                "$F_c = \\frac{m v^2}{r} \\implies v = \\sqrt{\\frac{F_c\\cdot r}{m}}$",
+                "$v = \\sqrt{\\frac{50\\times4}{2}}$",
+                "$= \\sqrt{100}$",
+                "$= 10m/s$",
+                "پاشان یاسای کاتی پێویست ($\\Delta t$) جێبەجێ دەکەین لە ڕێگەی لادان و خێراییەوە:",
+                "$\\Delta t = \\frac{\\Delta x}{v}$",
+                "$\\Delta t = \\frac{30}{10}$",
+                "$= 3s$"
+            ]
+        },
+        {
+            "q": "گەر بڕی چەقەهێزی کارپێکراو لەسەر تەنێک ببێتە سێ هێندە و لە هەمان کاتدا نیوەتیرەی ڕێڕەوەکەیشی ببێتە سێ هێندە (بە مانەوەی بارستایی وەک خۆی)، ئەوا لێکەوتە خێراییەکەی چۆن گۆڕاوە؟",
+            "options": [
+                "سێ هێندە زیاد دەکات",
+                "نۆ هێندە زیاد دەکات",
+                "وەک خۆی دەمێنێتەوە",
+                "دەبێتە یەک لەسەر سێ"
+            ],
+            "correct": 0,
+            "sol": [
+                "لە یاسای خێرایی دووجا:",
+                "$v^2 = \\frac{F_c\\cdot r}{m}$",
+                "ئەگەر هێز و نیوەتیرە ببنە ٣ هێندە:",
+                "$(v')^2 = \\frac{(3F_c)\\cdot(3r)}{m}$",
+                "$= 9\\frac{F_c\\cdot r}{m}$",
+                "$= 9v^2$",
+                "بە وەرگرتنی ڕەگی دووجا:",
+                "$v' = \\sqrt{9v^2}$",
+                "$= 3v$",
+                "واتە ٣ هێندە زیاد دەکات."
+            ]
+        }
+    ];
+
+    const container = document.getElementById('container');
+    physicsData.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'question-card';
+        div.innerHTML = `<div class="question-text"><strong>${index + 1}.</strong> ${item.q}</div>` + 
+            `<div class="options-list">` +
+            item.options.map((opt, i) => `<div class="option-item" onclick="check(${i}, ${index}, this)">${opt}</div>`).join('') +
+            `</div>` +
+            `<button class="solution-btn" id="sol-btn-${index}" onclick="this.nextElementSibling.style.display='block'">بینینی شیکار</button>` +
+            `<div class="solution-panel">${item.sol.map(s => `<div class="sol-line">${s}</div>`).join('')}</div>`;
+        container.appendChild(div);
+    });
+
+    function check(idx, qIdx, el) {
+        if(el.parentElement.classList.contains('answered')) return;
+        el.parentElement.classList.add('answered');
+        const correct = physicsData[qIdx].correct;
+        el.parentElement.children[correct].classList.add('correct');
+        answeredQuestions++;
+
+        document.getElementById(`sol-btn-${qIdx}`).style.display = 'block';
+
+        if(idx !== correct) {
+            el.classList.add('wrong');
+        } else {
+            score++;
+            playSuccessSound();
+            confetti({ particleCount: 60, spread: 50, origin: { y: 0.8 } });
+        }
+
+        if (answeredQuestions === physicsData.length) {
+            endTime = new Date();
+            document.getElementById('result-btn-container').style.display = 'block';
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+    }
+
+    function showFinalResult() {
+        let timeDiff = Math.floor((endTime - startTime) / 1000);
+        let minutes = Math.floor(timeDiff / 60);
+        let seconds = timeDiff % 60;
+        
+        let timeText = "";
+        if (minutes > 0) {
+            timeText += minutes + " خولەک و ";
+        }
+        timeText += seconds + " چرکە";
+        
+        document.getElementById('time-taken').innerText = timeText;
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('final-modal').style.display = 'flex';
+        confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 }, zIndex: 3000 });
+    }
+
+    function startQuiz() {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        startTime = new Date();
+        
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        window.scrollTo(0, 0);
+        if (window.MathJax) MathJax.typesetPromise();
+    }
+
+    const fsBtn = document.getElementById('fullscreen-btn');
+    let hideBtnTimeout;
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.log("Error attempting to enable fullscreen:", err);
+            });
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+
+    function resetFsTimer() {
+        fsBtn.classList.remove('hidden');
+        clearTimeout(hideBtnTimeout);
+        hideBtnTimeout = setTimeout(() => {
+            fsBtn.classList.add('hidden');
+        }, 5000);
+    }
+
+    ['touchstart', 'mousemove', 'click', 'scroll'].forEach(evt => {
+        window.addEventListener(evt, resetFsTimer, { passive: true });
+    });
+
+    resetFsTimer();
+</script>
+</body>
+</html>
